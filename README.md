@@ -6,17 +6,17 @@ Windows 本地键盘宏，提供网页配置、四个光圈之间的定时技能
 
 ## 运行
 
-需要 Windows、支持 Tkinter 的 Python 3，以及已安装的 HIDMaestro 虚拟 HID 驱动。本机桥接程序和 .NET 运行环境位于项目相邻的 `tools` 目录。以管理员身份运行，否则虚拟设备无法创建。
+需要 Windows x64、支持 Tkinter 的 Python 3，以及 HIDMaestro 虚拟 HID 驱动。项目包含桥接程序、驱动载荷和 .NET 运行环境。首次使用时右键 `install-driver-admin.cmd`，选择“以管理员身份运行”，安装驱动；安装会在本机创建并信任自签名证书。以管理员身份运行程序，否则虚拟设备无法创建。
 
 右键 `start-hid-admin.cmd`，选择“以管理员身份运行”；或者在管理员 PowerShell 中执行 `python macro_web.py`。
 
-桥接程序源码在 `hid_bridge`；在当前目录结构中重新构建可运行：
+桥接程序源码在 `hid_bridge`；重新构建需要另外安装 .NET 10 SDK（仓库内只包含运行环境）：
 
 ```powershell
-..\tools\dotnet10\dotnet.exe build .\hid_bridge\HIDBridge.csproj -c Release
+dotnet build .\hid_bridge\HIDBridge.csproj -c Release
 ```
 
-它引用 `..\tools\HIDMaestro-2.4.1\HIDMaestro.Core.dll`；这些相邻工具不包含在 Git 仓库中。
+它引用项目内的 `tools\HIDMaestro-2.4.1\HIDMaestro.Core.dll`。
 
 程序会自动打开仅监听 `127.0.0.1` 的配置页面，终端也会显示页面地址。请通过服务提供的地址访问，不要直接打开 HTML 文件。保存配置后将角色放在光圈 1；按 F8 启动、F9 停止。点击页面的“打开按键测试页面”可在测试页面处于前台时记录收到的按键事件。
 
@@ -26,7 +26,7 @@ Windows 本地键盘宏，提供网页配置、四个光圈之间的定时技能
 - 每轮补放之间安排一次巡回：经过另外三个位置，各停留一段时间，再回到起点。停留期间继续执行随机动作，传送等待期间暂停；周期不足时跳过巡回。
 - 按键发送到当前焦点窗口；程序不会识别角色位置或测谎提示音。使用 F9 停止后再切换窗口。
 - 输入通过 HIDMaestro 虚拟键盘发送；驱动或桥接启动失败时会停止并显示错误，不会自动切回 `keybd_event`。游戏兼容性和检测行为尚未验证。
-- 配置、运行日志和缓存只保存在本机，不纳入版本控制。请勿分享日志中的本地访问令牌。
+- `macro-config.json` 保存当前按键和时间配置，并已纳入版本控制。运行日志和缓存不纳入版本控制；请勿分享日志中的本地访问令牌。
 
 ## 文件
 

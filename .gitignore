@@ -1,9 +1,11 @@
 __pycache__/
 *.py[cod]
-macro-config.json
 macro-server*.log
 dll_backend/*.dll
 dll_backend/*.tlb
-hid_bridge/bin/
 hid_bridge/obj/
-tests/hid-window-result.txt
+tests/
+generate_keyboard_preview.py
+hid_bridge/bin/**/install-result.txt
+hid_bridge/bin/**/probe-result.txt
+hid_bridge/bin/**/test-result.txt

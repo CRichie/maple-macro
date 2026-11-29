@@ -10,7 +10,7 @@ class HidBackend:
     def __init__(self):
         if not ctypes.windll.shell32.IsUserAnAdmin():
             raise RuntimeError('虚拟键盘需要管理员权限，请以管理员身份启动程序')
-        root = Path(__file__).resolve().parent.parent / 'tools'
+        root = Path(__file__).resolve().parent / 'tools'
         dotnet = root / 'dotnet10' / 'dotnet.exe'
         bridge = Path(__file__).resolve().parent / 'hid_bridge' / 'bin' / 'Release' / 'net10.0-windows' / 'HIDBridge.dll'
         if not dotnet.is_file() or not bridge.is_file():

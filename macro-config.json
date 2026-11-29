@@ -1,0 +1,19 @@
+{
+  "attack": "q",
+  "random_keys": "w,e,space",
+  "skill1": "f",
+  "skill2": "del",
+  "interval_min": "110",
+  "interval_max": "120",
+  "action_min": "2",
+  "action_max": "4",
+  "teleport_min": "1.4",
+  "teleport_max": "1.8",
+  "press_min": "0.1",
+  "press_max": "0.20",
+  "skill_wait_min": "2",
+  "skill_wait_max": "4",
+  "stay_min": "5",
+  "stay_max": "10",
+  "skills": "1,2,2,2"
+}
