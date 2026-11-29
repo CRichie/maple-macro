@@ -4,3 +4,6 @@ macro-config.json
 macro-server*.log
 dll_backend/*.dll
 dll_backend/*.tlb
+hid_bridge/bin/
+hid_bridge/obj/
+tests/hid-window-result.txt

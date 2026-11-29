@@ -60,9 +60,15 @@ class Engine(Macro):
             if self.worker and self.worker.is_alive(): return
             cfg = self.validate(self.config_data)
             self.stop.clear()
-            self.message = '运行中：3 秒后开始，请切换至游戏；F9 停止'
-            self.worker = threading.Thread(target=self.run, args=(cfg,), daemon=True)
+            self.message = '正在启动虚拟键盘；就绪后等待 3 秒，F9 停止'
+            self.worker = threading.Thread(target=self.run_with_backend, args=(cfg,), daemon=True)
             self.worker.start()
+
+    def report_backend_failure(self, exc):
+        self.message = f'虚拟键盘错误：{exc}'
+
+    def backend_ready(self):
+        self.message = '运行中：3 秒后开始，请切换至游戏；F9 停止'
 
     def halt(self):
         self.stop.set()
@@ -125,4 +131,6 @@ if __name__ == '__main__':
     except KeyboardInterrupt: pass
     finally:
         engine.halt()
+        if engine.worker:
+            engine.worker.join(timeout=6)
         server.server_close()

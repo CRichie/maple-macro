@@ -4,6 +4,7 @@ import threading
 import time
 import tkinter as tk
 from tkinter import messagebox, ttk
+from hid_backend import HidBackend
 
 user32 = ctypes.windll.user32
 random = secrets.SystemRandom()
@@ -104,7 +105,7 @@ class Macro:
             return
         self.stop.clear()
         self.status.set("运行中：请切换至游戏；按 F9 停止")
-        self.worker = threading.Thread(target=self.run, args=(cfg,), daemon=True)
+        self.worker = threading.Thread(target=self.run_with_backend, args=(cfg,), daemon=True)
         self.worker.start()
 
     def halt(self):
@@ -114,13 +115,53 @@ class Macro:
     def press(self, code, duration=0.08):
         if self.stop.is_set():
             return False
-        flags = EXTENDED if code in EXTENDED_KEYS else 0
-        user32.keybd_event(code, 0, flags, 0)
+        self.backend.send(f'down {code}')
         try:
             self.stop.wait(duration)
         finally:
-            user32.keybd_event(code, 0, flags | KEYUP, 0)
+            self.backend.send('up')
         return not self.stop.is_set()
+
+    def report_backend_failure(self, exc):
+        self.root.after(0, lambda: self.status.set(f'虚拟键盘错误：{exc}'))
+
+    def backend_ready(self):
+        pass
+
+    def run_with_backend(self, cfg):
+        self.backend = None
+        try:
+            self.backend = HidBackend()
+            if not self.stop.is_set():
+                self.backend_ready()
+                self.run(cfg)
+        except Exception as exc:
+            self.stop.set()
+            self.report_backend_failure(str(exc))
+        finally:
+            if self.backend is not None:
+                self.backend.close()
+                self.backend = None
+
+    def random_action(self, cfg):
+        code = random.choice(cfg["random_actions"])
+        return self.press(code, random.uniform(cfg["press_min"], cfg["press_max"]))
+
+    def stay_with_actions(self, cfg, duration):
+        end = time.monotonic() + duration
+        while not self.stop.is_set():
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                return True
+            # Do not begin a key hold that could extend the scheduled stay.
+            if remaining < cfg["press_max"]:
+                return not self.stop.wait(remaining)
+            if not self.random_action(cfg):
+                return False
+            remaining = end - time.monotonic()
+            if remaining > 0 and self.stop.wait(min(remaining, random.uniform(cfg["action_min"], cfg["action_max"]))):
+                return False
+        return False
 
     def run(self, cfg):
         # Give the user a chance to focus the game after clicking Start.
@@ -149,11 +190,10 @@ class Macro:
                     for code in path:
                         if not self.press(code, random.uniform(cfg["press_min"], cfg["press_max"])) or self.stop.wait(random.uniform(cfg["teleport_min"], cfg["teleport_max"])):
                             return
-                    if index < 3 and self.stop.wait(random.uniform(cfg["stay_min"], cfg["stay_max"])):
+                    if index < 3 and not self.stay_with_actions(cfg, random.uniform(cfg["stay_min"], cfg["stay_max"])):
                         return
             else:
-                code = random.choice(cfg["random_actions"])
-                if not self.press(code, random.uniform(cfg["press_min"], cfg["press_max"])):
+                if not self.random_action(cfg):
                     return
                 self.stop.wait(random.uniform(cfg["action_min"], cfg["action_max"]))
 
